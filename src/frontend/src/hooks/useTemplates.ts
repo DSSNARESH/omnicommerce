@@ -1,67 +1,84 @@
-import { useCallback, useState } from "react";
-import { MOCK_TEMPLATES } from "../data/mockData";
+import { useCallback, useEffect, useState } from "react";
+import { 
+  getTemplates,
+  createTemplate as apiCreateTemplate,
+  updateTemplate as apiUpdateTemplate,
+  deleteTemplate as apiDeleteTemplate,
+} from "../data/mockData";
 import type { ExportTemplate, FieldMapping } from "../types";
 
-const LS_KEY = "omnicommerce_templates";
-
-function load(): ExportTemplate[] {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) {
-      save(MOCK_TEMPLATES);
-      return MOCK_TEMPLATES;
-    }
-    return JSON.parse(raw) as ExportTemplate[];
-  } catch {
-    return MOCK_TEMPLATES;
-  }
-}
-
-function save(templates: ExportTemplate[]) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(templates));
-  } catch {}
-}
-
 export function useTemplates() {
-  const [templates, setTemplates] = useState<ExportTemplate[]>(() => load());
+  const [templates, setTemplates] = useState<ExportTemplate[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Load templates on mount
+  useEffect(() => {
+    loadTemplatesFromAPI();
+  }, []);
+
+  const loadTemplatesFromAPI = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await getTemplates();
+      setTemplates(data || []);
+    } catch (error) {
+      console.error('Error loading templates:', error);
+      setTemplates([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const addTemplate = useCallback(
-    (data: {
+    async (data: {
       name: string;
       platform: string;
       fieldMappings: FieldMapping[];
     }) => {
-      const t: ExportTemplate = {
-        ...data,
-        id: crypto.randomUUID(),
-        createdAt: Date.now(),
-      };
-      setTemplates((prev) => {
-        const next = [...prev, t];
-        save(next);
-        return next;
-      });
-      return t;
+      try {
+        const newTemplate = await apiCreateTemplate(data);
+        if (newTemplate) {
+          setTemplates((prev) => [...prev, newTemplate]);
+          return newTemplate;
+        }
+      } catch (error) {
+        console.error('Error adding template:', error);
+      }
+      return null;
     },
     [],
   );
 
-  const updateTemplate = useCallback((updated: ExportTemplate) => {
-    setTemplates((prev) => {
-      const next = prev.map((t) => (t.id === updated.id ? updated : t));
-      save(next);
-      return next;
-    });
+  const updateTemplate = useCallback(async (updated: ExportTemplate) => {
+    try {
+      const success = await apiUpdateTemplate(updated.id, updated);
+      if (success) {
+        setTemplates((prev) =>
+          prev.map((t) => (t.id === updated.id ? updated : t))
+        );
+      }
+    } catch (error) {
+      console.error('Error updating template:', error);
+    }
   }, []);
 
-  const deleteTemplate = useCallback((id: string) => {
-    setTemplates((prev) => {
-      const next = prev.filter((t) => t.id !== id);
-      save(next);
-      return next;
-    });
+  const deleteTemplate = useCallback(async (id: string) => {
+    try {
+      const success = await apiDeleteTemplate(id);
+      if (success) {
+        setTemplates((prev) => prev.filter((t) => t.id !== id));
+      }
+    } catch (error) {
+      console.error('Error deleting template:', error);
+    }
   }, []);
 
-  return { templates, addTemplate, updateTemplate, deleteTemplate };
+  return { 
+    templates, 
+    addTemplate, 
+    updateTemplate, 
+    deleteTemplate,
+    loading,
+    refresh: loadTemplatesFromAPI,
+  };
 }

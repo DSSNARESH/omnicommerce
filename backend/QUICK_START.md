@@ -88,11 +88,26 @@ java -jar target/backend-0.0.1-SNAPSHOT.jar
 2. Right-click on `pom.xml` → "Run as Maven build"
 3. Or run the `OmnicommerceBackendApplication` class directly
 
+## Data Initialization
+
+The application automatically loads mock data on first startup:
+
+- **15 Sample Products** across different categories (Electronics, Clothing, Home & Kitchen, Sports, Beauty, Books)
+- **3 Export Templates** for Amazon, Flipkart, and Custom platforms
+- **Database Check** - Data is only loaded if the database is empty (preserves your data on restarts)
+
+You can see initialization messages in the console logs:
+```
+Initialized 15 products in the database
+Initialized 3 templates in the database
+```
+
 ## Accessing the Application
 
 Once running, access these URLs:
 
 - **API Base URL:** http://localhost:8080
+- **Swagger UI (API Documentation):** http://localhost:8080/swagger-ui.html
 - **H2 Database Console:** http://localhost:8080/h2-console
 - **API Documentation:** See `API_DOCUMENTATION.md`
 

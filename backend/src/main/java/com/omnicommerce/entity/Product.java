@@ -9,15 +9,18 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 @Entity
 @Table(name = "products")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Product {
+	
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
     @Column(nullable = false)
     private String name;
@@ -25,6 +28,9 @@ public class Product {
     @Column(nullable = false, unique = true)
     private String sku;
 
+    @Column
+    private String brand;
+    
     @Column(nullable = false)
     private Double price;
 
@@ -37,7 +43,7 @@ public class Product {
     @ElementCollection
     @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
     @Column(name = "image_url")
-    private List<String> images = new ArrayList<>();
+    private String imageUrl;
 
     @Column(nullable = false)
     private Integer stock;
@@ -45,6 +51,7 @@ public class Product {
     @Column(nullable = false)
     private String status;
 
+    @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -61,4 +68,6 @@ public class Product {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+	
 }

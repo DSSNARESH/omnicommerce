@@ -39,6 +39,12 @@ mvn spring-boot:run
 
 The application will start on **http://localhost:8080**
 
+### Automatic Data Initialization
+The application automatically populates the database with mock data on first startup:
+- **15 Sample Products** - Across Electronics, Clothing, Home & Kitchen, Sports, Beauty, and Books categories
+- **3 Export Templates** - Pre-configured templates for Amazon, Flipkart, and Custom exports
+- **Data Persistence** - Mock data is only loaded if the database is empty
+
 ## Documentation
 
 - **[API_DOCUMENTATION.md](API_DOCUMENTATION.md)** - Complete API endpoint reference with examples

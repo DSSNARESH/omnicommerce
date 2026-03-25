@@ -1,4 +1,5 @@
 import type { ExportTemplate, Product } from "../types";
+import axios from "axios";
 
 export const MOCK_PRODUCTS: Product[] = [
   {
@@ -275,3 +276,160 @@ export const MOCK_TEMPLATES: ExportTemplate[] = [
     createdAt: Date.now() - 86400000 * 10,
   },
 ];
+
+// API functions for Spring Boot backend
+const API_BASE_URL = "http://localhost:8080/api";
+
+export async function getProducts(keyword = ""): Promise<Product[]> {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/products`, {
+      params: keyword ? { keyword } : {},
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    return MOCK_PRODUCTS; // Fallback to mock data
+  }
+}
+
+export async function getProduct(id: string): Promise<Product | null> {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/products/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching product:", error);
+    return MOCK_PRODUCTS.find((p) => p.id === id) || null;
+  }
+}
+
+export async function searchProducts(
+  query?: string,
+  category?: string,
+  status?: string
+): Promise<Product[]> {
+  try {
+    const params: any = {};
+    if (query) params.keyword = query;
+    if (category) params.category = category;
+    if (status) params.status = status;
+
+    const response = await axios.get(`${API_BASE_URL}/products/search`, {
+      params,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error searching products:", error);
+    return MOCK_PRODUCTS.filter((p) => {
+      const matchesQuery = !query || p.name.toLowerCase().includes(query.toLowerCase());
+      const matchesCategory = !category || p.category === category;
+      const matchesStatus = !status || p.status === status;
+      return matchesQuery && matchesCategory && matchesStatus;
+    });
+  }
+}
+
+export async function createProduct(
+  product: Omit<Product, "id" | "createdAt">
+): Promise<Product | null> {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/products`, product);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating product:", error);
+    return null;
+  }
+}
+
+export async function updateProduct(
+  id: string,
+  product: Partial<Product>
+): Promise<boolean> {
+  try {
+    await axios.put(`${API_BASE_URL}/products/${id}`, product);
+    return true;
+  } catch (error) {
+    console.error("Error updating product:", error);
+    return false;
+  }
+}
+
+export async function deleteProduct(id: string): Promise<boolean> {
+  try {
+    await axios.delete(`${API_BASE_URL}/products/${id}`);
+    return true;
+  } catch (error) {
+    console.error("Error deleting product:", error);
+    return false;
+  }
+}
+
+export async function getDashboardStats() {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/products/stats`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching dashboard stats:", error);
+    // Return mock stats
+    return {
+      totalProducts: MOCK_PRODUCTS.length,
+      activeProducts: MOCK_PRODUCTS.filter((p) => p.status === "active").length,
+      totalValue: MOCK_PRODUCTS.reduce((sum, p) => sum + p.price * p.stock, 0),
+      lowStockProducts: MOCK_PRODUCTS.filter((p) => p.stock < 10).length,
+    };
+  }
+}
+
+export async function getTemplates(): Promise<ExportTemplate[]> {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/templates`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching templates:", error);
+    return MOCK_TEMPLATES;
+  }
+}
+
+export async function getTemplate(id: string): Promise<ExportTemplate | null> {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/templates/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching template:", error);
+    return MOCK_TEMPLATES.find((t) => t.id === id) || null;
+  }
+}
+
+export async function createTemplate(
+  template: Omit<ExportTemplate, "id" | "createdAt">
+): Promise<ExportTemplate | null> {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/templates`, template);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating template:", error);
+    return null;
+  }
+}
+
+export async function updateTemplate(
+  id: string,
+  template: Partial<ExportTemplate>
+): Promise<boolean> {
+  try {
+    await axios.put(`${API_BASE_URL}/templates/${id}`, template);
+    return true;
+  } catch (error) {
+    console.error("Error updating template:", error);
+    return false;
+  }
+}
+
+export async function deleteTemplate(id: string): Promise<boolean> {
+  try {
+    await axios.delete(`${API_BASE_URL}/templates/${id}`);
+    return true;
+  } catch (error) {
+    console.error("Error deleting template:", error);
+    return false;
+  }
+}

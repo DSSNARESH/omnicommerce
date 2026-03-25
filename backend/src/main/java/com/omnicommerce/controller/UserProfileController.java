@@ -8,22 +8,37 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/users/profile")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
+@Tag(name = "User Profile Management", description = "APIs for managing user profiles")
 public class UserProfileController {
     private final UserProfileService userProfileService;
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserProfile> getUserProfile(@PathVariable String userId) {
+    @Operation(summary = "Get user profile", description = "Retrieves a user profile by user ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "User profile found"),
+        @ApiResponse(responseCode = "404", description = "User profile not found")
+    })
+    public ResponseEntity<UserProfile> getUserProfile(@Parameter(description = "User ID") @PathVariable String userId) {
         Optional<UserProfile> profile = userProfileService.getUserProfile(userId);
         return profile.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
+    @Operation(summary = "Save user profile", description = "Creates or updates a user profile")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "User profile saved successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid profile data")
+    })
     public ResponseEntity<UserProfile> saveUserProfile(@RequestBody UserProfile profile) {
         UserProfile savedProfile = userProfileService.saveUserProfile(profile);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedProfile);

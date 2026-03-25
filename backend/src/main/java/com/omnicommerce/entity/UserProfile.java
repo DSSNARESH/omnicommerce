@@ -1,5 +1,7 @@
 package com.omnicommerce.entity;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,6 +19,7 @@ public class UserProfile {
     @Column(nullable = false)
     private String name;
 
+    @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Long createdAt;
 

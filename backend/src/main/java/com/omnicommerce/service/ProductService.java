@@ -28,7 +28,7 @@ public class ProductService {
         productRepository.save(product);
     }
 
-    public void deleteProduct(String id) {
+    public void deleteProduct(Integer id) {
         if (!productRepository.existsById(id)) {
             throw new ResourceNotFoundException("Product not found with id: " + id);
         }
@@ -36,7 +36,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Product getProduct(String id) {
+    public Product getProduct(Integer id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
     }

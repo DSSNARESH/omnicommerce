@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ProductImage } from "../components/ProductImage";
 import { StatusBadge } from "../components/StatusBadge";
@@ -76,13 +76,33 @@ export function InventoryPage({ productsHook }: Props) {
   const [page, setPage] = useState(1);
   const PER_PAGE = 10;
 
+  const [filtered, setFiltered] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(false);
+
   const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Product | null>(null);
   const [form, setForm] = useState(emptyForm());
 
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
 
-  const filtered = getFiltered(search, categoryFilter, statusFilter);
+  // Update filtered products when filters change
+  useEffect(() => {
+    const loadFiltered = async () => {
+      setLoading(true);
+      try {
+        const result = await getFiltered(search, categoryFilter, statusFilter);
+        setFiltered(result);
+        setPage(1); // Reset to first page when filters change
+      } catch (error) {
+        console.error('Error loading filtered products:', error);
+        setFiltered([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadFiltered();
+  }, [search, categoryFilter, statusFilter, getFiltered]);
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const paged = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 

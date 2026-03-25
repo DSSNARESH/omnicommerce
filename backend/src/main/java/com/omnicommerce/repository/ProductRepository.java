@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product, String> {
+public interface ProductRepository extends JpaRepository<Product, Integer> {
     List<Product> findByCategory(String category);
 
     List<Product> findByStatus(String status);
@@ -29,4 +29,6 @@ public interface ProductRepository extends JpaRepository<Product, String> {
     long countByStatus(String status);
 
     long countByStockLessThanAndStatusNot(Integer stock, String status);
+
+	boolean existsById(Integer id);
 }

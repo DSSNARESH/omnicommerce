@@ -28,6 +28,31 @@ mvn clean package
 java -jar target/backend-0.0.1-SNAPSHOT.jar
 ```
 
+## API Documentation (Swagger/OpenAPI)
+
+The API includes comprehensive Swagger/OpenAPI documentation that provides an interactive UI for testing and exploring the endpoints.
+
+### Accessing Swagger UI
+
+Once the application is running, you can access the Swagger UI at:
+- **Local Development**: http://localhost:8080/swagger-ui.html
+- **API Documentation JSON**: http://localhost:8080/api-docs
+
+### Features
+
+- **Interactive API Testing**: Test all endpoints directly from the browser
+- **Request/Response Examples**: See sample requests and responses
+- **Authentication**: (Future implementation)
+- **API Specifications**: Complete OpenAPI 3.0 specification
+
+### Swagger Configuration
+
+The Swagger UI is configured with:
+- Organized by tags (Product Management, Template Management, User Profile Management)
+- Sorted operations by method (GET, POST, PUT, DELETE)
+- Custom API information and contact details
+- Multiple server configurations (development and production)
+
 The application will start on `http://localhost:8080`
 
 ## API Endpoints

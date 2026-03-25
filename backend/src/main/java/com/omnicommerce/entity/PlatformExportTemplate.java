@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 @Entity
 @Table(name = "platform_export_templates")
 @Data
@@ -30,6 +32,7 @@ public class PlatformExportTemplate {
     @Column(name = "field_name")
     private List<String> requiredFields = new ArrayList<>();
 
+    @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -1,94 +1,105 @@
-import { useCallback, useState } from "react";
-import { MOCK_PRODUCTS } from "../data/mockData";
+import { useCallback, useEffect, useState } from "react";
+import { 
+  getProducts, 
+  createProduct as apiCreateProduct,
+  updateProduct as apiUpdateProduct,
+  deleteProduct as apiDeleteProduct,
+  searchProducts as apiSearchProducts,
+  getDashboardStats
+} from "../data/mockData";
 import type { Product, ProductStatus } from "../types";
 
-const LS_KEY = "omnicommerce_products";
-
-function loadProducts(): Product[] {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) {
-      saveProducts(MOCK_PRODUCTS);
-      return MOCK_PRODUCTS;
-    }
-    return JSON.parse(raw) as Product[];
-  } catch {
-    return MOCK_PRODUCTS;
-  }
-}
-
-function saveProducts(products: Product[]) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(products));
-  } catch {}
-}
-
 export function useProducts() {
-  const [products, setProducts] = useState<Product[]>(() => loadProducts());
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const addProduct = useCallback((data: Omit<Product, "id" | "createdAt">) => {
-    const product: Product = {
-      ...data,
-      id: crypto.randomUUID(),
-      createdAt: Date.now(),
-    };
-    setProducts((prev) => {
-      const next = [...prev, product];
-      saveProducts(next);
-      return next;
-    });
-    return product;
+  // Load products on mount
+  useEffect(() => {
+    loadProductsFromAPI();
   }, []);
 
-  const updateProduct = useCallback((updated: Product) => {
-    setProducts((prev) => {
-      const next = prev.map((p) => (p.id === updated.id ? updated : p));
-      saveProducts(next);
-      return next;
-    });
+  const loadProductsFromAPI = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await getProducts();
+      setProducts(data || []);
+    } catch (error) {
+      console.error('Error loading products:', error);
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const deleteProduct = useCallback((id: string) => {
-    setProducts((prev) => {
-      const next = prev.filter((p) => p.id !== id);
-      saveProducts(next);
-      return next;
-    });
+  const addProduct = useCallback(async (data: Omit<Product, "id" | "createdAt">) => {
+    try {
+      const newProduct = await apiCreateProduct(data);
+      if (newProduct) {
+        setProducts((prev) => [...prev, newProduct]);
+        return newProduct;
+      }
+    } catch (error) {
+      console.error('Error adding product:', error);
+    }
+    return null;
+  }, []);
+
+  const updateProduct = useCallback(async (updated: Product) => {
+    try {
+      const success = await apiUpdateProduct(updated.id, updated);
+      if (success) {
+        setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+      }
+    } catch (error) {
+      console.error('Error updating product:', error);
+    }
+  }, []);
+
+  const deleteProduct = useCallback(async (id: string) => {
+    try {
+      const success = await apiDeleteProduct(id);
+      if (success) {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+      }
+    } catch (error) {
+      console.error('Error deleting product:', error);
+    }
   }, []);
 
   const bulkAddProducts = useCallback(
-    (items: Omit<Product, "id" | "createdAt">[]) => {
-      const newItems = items.map((d) => ({
-        ...d,
-        id: crypto.randomUUID(),
-        createdAt: Date.now(),
-      }));
-      setProducts((prev) => {
-        const next = [...prev, ...newItems];
-        saveProducts(next);
-        return next;
-      });
-      return newItems;
+    async (items: Omit<Product, "id" | "createdAt">[]) => {
+      const results: Product[] = [];
+      for (const item of items) {
+        try {
+          const newProduct = await apiCreateProduct(item);
+          if (newProduct) {
+            results.push(newProduct);
+            setProducts((prev) => [...prev, newProduct]);
+          }
+        } catch (error) {
+          console.error('Error bulk adding product:', error);
+        }
+      }
+      return results;
     },
     [],
   );
 
   const getFiltered = useCallback(
-    (search: string, category: string, status: string): Product[] => {
-      return products.filter((p) => {
-        const q = search.toLowerCase();
-        const matchSearch =
-          !search ||
-          p.name.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q) ||
-          p.brand.toLowerCase().includes(q);
-        const matchCategory =
-          !category || category === "all" || p.category === category;
-        const matchStatus = !status || status === "all" || p.status === status;
-        return matchSearch && matchCategory && matchStatus;
-      });
+    async (search: string, category: string, status: string): Promise<Product[]> => {
+      try {
+        const filtered = await apiSearchProducts(
+          search || undefined,
+          category && category !== "all" ? category : undefined,
+          status && status !== "all" ? status : undefined
+        );
+        return filtered || [];
+      } catch (error) {
+        console.error('Error filtering products:', error);
+        return [];
+      }
     },
-    [products],
+    [],
   );
 
   const stats = {
@@ -107,8 +118,11 @@ export function useProducts() {
     bulkAddProducts,
     getFiltered,
     stats,
+    loading,
+    refresh: loadProductsFromAPI,
   };
 }
+
 
 export type UseProductsReturn = ReturnType<typeof useProducts>;
 
