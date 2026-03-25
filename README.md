@@ -1,3 +1,4 @@
+
 # OmniCommerce - Spring Boot + React + H2
 
 A full-stack inventory management app using:
@@ -17,10 +18,10 @@ A full-stack inventory management app using:
 - `frontend/` - React UI
 
 ## Backend setup
-```bash
+bash
 cd backend
 mvn spring-boot:run
-```
+
 
 Backend URLs:
 - API base: `http://localhost:8080/api/products`
@@ -30,7 +31,7 @@ Backend URLs:
   - Password: *(blank)*
 
 ## Frontend setup
-```bash
+bash
 cd frontend
 npm install
 npm run dev
@@ -40,7 +41,7 @@ Frontend URL:
 - `http://localhost:5173`
 
 ## Product JSON format
-```json
+json
 {
   "name": "Laptop Stand",
   "category": "Accessories",
@@ -48,4 +49,12 @@ Frontend URL:
   "stock": 15,
   "description": "Aluminum adjustable stand"
 }
-```
+
+## 
+
+This source code has been exported from [Caffeine](https://caffeine.ai/)
+
+### Coming Soon
+
+We are working on tools to help you build locally and deploy your apps back to caffeine.
+
